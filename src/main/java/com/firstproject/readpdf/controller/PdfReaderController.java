@@ -28,19 +28,17 @@ public class PdfReaderController {
     public ResponseEntity<byte[]> getPdf(@PathVariable String filename) {
     	 try {
     		  File txtFile = pdfReaderService.convertPdfToTxt(filename);
-    		 byte[] fileBytes = java.nio.file.Files.readAllBytes(txtFile.toPath());
-
-             HttpHeaders headers = new HttpHeaders();
-             headers.setContentType(MediaType.TEXT_PLAIN);
-             headers.set(HttpHeaders.CONTENT_DISPOSITION,
-                     "attachment; filename=\"" + txtFile.getName() + "\"");
-
-             return new ResponseEntity<>(fileBytes, headers, HttpStatus.OK);
+    		  return pdfReaderService.downloadTextFile(txtFile);
+            
 
          } catch (IOException e) {
         	 return ResponseEntity.status(HttpStatus.NOT_FOUND)
                      .body(null);
          }
+     } 
+    @GetMapping("/pdf/{filename}/{pageNo}")
+    public String getPdf(@PathVariable String filename,@PathVariable String pageNo) throws IOException {
+    	 return pdfReaderService.extractPageToTextFile(pageNo,filename);
      } 
     }
     
